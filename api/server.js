@@ -1,3 +1,4 @@
+// api/index.js
 import express from "express";
 import axios from "axios";
 import cors from "cors";
@@ -9,19 +10,14 @@ const app = express();
 app.use(express.json());
 app.use(cors());
 
-const PORT = 5000;
-
-//  Initialize Payment
+// ✅ Initialize Payment
 app.post("/initialize", async (req, res) => {
   try {
     const { email, amount } = req.body;
 
     const response = await axios.post(
       "https://api.paystack.co/transaction/initialize",
-      {
-        email,
-        amount, // already in pesewas
-      },
+      { email, amount },
       {
         headers: {
           Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}`,
@@ -37,7 +33,7 @@ app.post("/initialize", async (req, res) => {
   }
 });
 
-//  Verify Payment
+// ✅ Verify Payment
 app.get("/verify/:reference", async (req, res) => {
   try {
     const { reference } = req.params;
@@ -58,6 +54,5 @@ app.get("/verify/:reference", async (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-});
+// ✅ Required for Vercel — export app instead of app.listen()
+export default app;
