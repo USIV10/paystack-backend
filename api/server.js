@@ -17,7 +17,11 @@ app.post("/initialize", async (req, res) => {
 
     const response = await axios.post(
       "https://api.paystack.co/transaction/initialize",
-      { email, amount },
+      {
+        email,
+        amount,
+        callback_url: "https://mobipos-api-m.vercel.app/payment/success", // Paystack redirects here after payment
+      },
       {
         headers: {
           Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}`,
@@ -52,6 +56,15 @@ app.get("/verify/:reference", async (req, res) => {
     console.error(error.response?.data || error.message);
     res.status(500).json({ error: "Verification failed" });
   }
+});
+
+// ✅ Paystack callback landing pages (WebView detects these URLs)
+app.get("/payment/success", (req, res) => {
+  res.send("<html><body><h2>Payment Successful</h2><p>You can close this window.</p></body></html>");
+});
+
+app.get("/payment/cancel", (req, res) => {
+  res.send("<html><body><h2>Payment Cancelled</h2><p>You can close this window.</p></body></html>");
 });
 
 // ✅ Required for Vercel — export app instead of app.listen()

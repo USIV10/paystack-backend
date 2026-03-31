@@ -7,9 +7,9 @@
     }
   ],
   "routes": [
-    {
-      "src": "/(.*)",
-      "dest": "api/server.js"
-    }
+    { "src": "/initialize",          "dest": "api/server.js" },
+    { "src": "/verify/(.*)",         "dest": "api/server.js" },
+    { "src": "/payment/(.*)",        "dest": "api/server.js" },
+    { "src": "/(.*)",                "dest": "api/server.js" }
   ]
 }
