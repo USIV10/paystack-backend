@@ -20,7 +20,12 @@ app.post("/initialize", async (req, res) => {
       {
         email,
         amount,
-        callback_url: "https://mobipos-api-m.vercel.app/payment/success", // Paystack redirects here after payment
+        callback_url: "https://mobipos-api-m.vercel.app/payment/success",
+
+        // ✅ ADD THIS
+        metadata: {
+          cancel_action: "https://mobipos-api-m.vercel.app/payment/cancel",
+        },
       },
       {
         headers: {
@@ -30,7 +35,13 @@ app.post("/initialize", async (req, res) => {
       }
     );
 
-    res.json(response.data.data);
+    // ✅ Send full response including reference
+    res.json({
+      authorization_url: response.data.data.authorization_url,
+      access_code: response.data.data.access_code,
+      reference: response.data.data.reference,
+    });
+
   } catch (error) {
     console.error(error.response?.data || error.message);
     res.status(500).json({ error: "Payment initialization failed" });
@@ -51,7 +62,17 @@ app.get("/verify/:reference", async (req, res) => {
       }
     );
 
-    res.json(response.data.data);
+    const data = response.data.data;
+
+    // ✅ Clean response
+    res.json({
+      status: data.status,
+      amount: data.amount,
+      reference: data.reference,
+      paid_at: data.paid_at,
+      channel: data.channel,
+    });
+
   } catch (error) {
     console.error(error.response?.data || error.message);
     res.status(500).json({ error: "Verification failed" });
@@ -60,11 +81,25 @@ app.get("/verify/:reference", async (req, res) => {
 
 // ✅ Paystack callback landing pages (WebView detects these URLs)
 app.get("/payment/success", (req, res) => {
-  res.send("<html><body><h2>Payment Successful</h2><p>You can close this window.</p></body></html>");
+  res.send(`
+    <html>
+      <body style="text-align:center;font-family:sans-serif;">
+        <h2>✅ Payment Successful</h2>
+        <p>You can close this window.</p>
+      </body>
+    </html>
+  `);
 });
 
 app.get("/payment/cancel", (req, res) => {
-  res.send("<html><body><h2>Payment Cancelled</h2><p>You can close this window.</p></body></html>");
+  res.send(`
+    <html>
+      <body style="text-align:center;font-family:sans-serif;">
+        <h2>❌ Payment Cancelled</h2>
+        <p>You can close this window.</p>
+      </body>
+    </html>
+  `);
 });
 
 // ✅ Required for Vercel — export app instead of app.listen()
